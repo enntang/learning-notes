@@ -1,21 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import NoteForm from './components/NoteForm';
 import NoteList from './components/NoteList';
+import { supabase } from './lib/supabaseClient';
 import type { Note } from './types/note';
 
 function App() {
   const [notes, setNotes] = useState<Note[]>([]);
+  const [error, setError] = useState('');
 
-  const handleAddNote = (content: string) => {
-    const newNote: Note = {
-      id: crypto.randomUUID(),
-      content,
-      createdAt: new Date().toLocaleString(),
+  useEffect(() => {
+    const fetchNotes = async () => {
+      const { data, error } = await supabase
+        .from('notes')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        setError('讀取筆記失敗，請稍後再試。');
+        return;
+      }
+      setNotes(data ?? []);
     };
-    setNotes((prevNotes) => [newNote, ...prevNotes]);
+
+    fetchNotes();
+  }, []);
+
+  const handleAddNote = async (content: string) => {
+    const { data, error } = await supabase
+      .from('notes')
+      .insert({ content })
+      .select()
+      .single();
+
+    if (error || !data) {
+      setError('新增筆記失敗，請稍後再試。');
+      return;
+    }
+    setNotes((prevNotes) => [data, ...prevNotes]);
+    setError('');
   };
 
-  const handleDeleteNote = (id: string) => {
+  const handleDeleteNote = async (id: string) => {
+    const { error } = await supabase.from('notes').delete().eq('id', id);
+
+    if (error) {
+      setError('刪除筆記失敗，請稍後再試。');
+      return;
+    }
     setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
   };
 
@@ -28,6 +59,7 @@ function App() {
 
       <main className="app__main">
         <NoteForm onAddNote={handleAddNote} />
+        {error && <p className="app__error">{error}</p>}
         <NoteList notes={notes} onDelete={handleDeleteNote} />
       </main>
     </div>

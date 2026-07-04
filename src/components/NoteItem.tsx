@@ -10,7 +10,9 @@ function NoteItem({ note, onDelete }: NoteItemProps) {
     <li className="note-item">
       <p className="note-item__content">{note.content}</p>
       <div className="note-item__footer">
-        <span className="note-item__date">{note.createdAt}</span>
+        <span className="note-item__date">
+          {new Date(note.created_at).toLocaleString()}
+        </span>
         <button
           type="button"
           className="note-item__delete"

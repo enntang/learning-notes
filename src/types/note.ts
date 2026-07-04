@@ -1,5 +1,5 @@
 export interface Note {
   id: string;
   content: string;
-  createdAt: string;
+  created_at: string;
 }

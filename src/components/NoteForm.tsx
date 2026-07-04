@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 
 interface NoteFormProps {
-  onAddNote: (content: string) => void;
+  onAddNote: (content: string) => void | Promise<void>;
 }
 
 function NoteForm({ onAddNote }: NoteFormProps) {
